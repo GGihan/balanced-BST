@@ -43,4 +43,70 @@ export class Tree {
             this.prettyPrint(node.left, `${prefix}${isLeft ? '    ' : '│   '}`, true);
         }
     }
+
+    includes(value) {
+        let current = this.#root;
+
+        while (current !== null) {
+            if (value === current.data) {
+                return true;
+            }
+
+            if (value < current.data) {
+                current = current.left;
+            } else {
+                current = current.right;
+            }
+        }
+
+        return false;
+    }
+
+    insert(value) {
+        this.#root = this.#insertNode(this.#root, value);
+    }
+
+    #insertNode(node, value) {
+        if (node === null) return new Node(value);
+ 
+        if (value === node.data) return node;
+
+        if (value < node.data) {
+            node.left = this.#insertNode(node.left, value);
+        } else {
+            node.right = this.#insertNode(node.right, value);
+        }
+
+        return node;
+    }
+
+    deleteItem(value) {
+        this.#root = this.#deleteNode(this.#root, value);
+    }
+
+    #deleteNode(node, value) {
+        if (node === null) return null;
+
+        if (value < node.data) {
+            node.left = this.#deleteNode(node.left, value);
+        } else if (value > node.data) {
+            node.right = this.#deleteNode(node.right, value);
+        } else {
+            if (node.left === null) return node.right;
+            if (node.right === null) return node.left;
+
+            const successor = this.#getMinValue(node.right);
+            node.data = successor.data;
+            node.right = this.#deleteNode(node.right, successor.data);
+        }
+        return node;
+    }
+
+    #getMinValue(node) {
+        let current = node;
+        while (current.left !== null) {
+            current = current.left;
+        }
+        return current;
+    }
 }
