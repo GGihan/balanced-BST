@@ -1,2 +1,2 @@
-# template-repo
-Just a basic template for me.
+# balanced-BST
+A small project on balanced Binary Search Trees.
