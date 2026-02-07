@@ -109,4 +109,132 @@ export class Tree {
         }
         return current;
     }
+
+    levelOrderForEach(callback) {
+        if (typeof callback !== 'function') {
+            throw new Error("A callback function is required.");
+        }
+
+        const queue = [this.#root];
+        this.#processQueue(queue, callback);
+    }
+
+    #processQueue(queue, callback) {
+        
+        if (queue.length === 0) return;
+
+        const node = queue.shift();
+
+        if (node) {
+            callback(node.data);
+
+            if (node.left) queue.push(node.left);
+            if (node.right) queue.push(node.right);
+        }
+
+        this.#processQueue(queue, callback);
+    }
+
+    inOrderForEach(callback) {
+        if (typeof callback !== 'function') throw new Error("Callback required.");
+        this.#inOrder(this.#root, callback);
+    }
+
+    #inOrder(node, callback) {
+        if (node === null) return;
+        this.#inOrder(node.left, callback);
+        callback(node.data);
+        this.#inOrder(node.right, callback);
+    }
+
+    preOrderForEach(callback) {
+        if (typeof callback !== 'function') throw new Error("Callback required.");
+        this.#preOrder(this.#root, callback);
+    }
+
+    #preOrder(node, callback) {
+        if (node === null) return;
+        callback(node.data);
+        this.#preOrder(node.left, callback);
+        this.#preOrder(node.right, callback);
+    }
+
+    postOrderForEach(callback) {
+        if (typeof callback !== 'function') throw new Error("Callback required.");
+        this.#postOrder(this.#root, callback);
+    }
+
+    #postOrder(node, callback) {
+        if (node === null) return;
+        this.#postOrder(node.left, callback);
+        this.#postOrder(node.right, callback);
+        callback(node.data);
+    }
+
+    height(value) {
+        const node = this.#find(this.#root, value);
+        if (!node) return undefined;
+        return this.#calculateHeight(node);
+    }
+
+    #calculateHeight(node) {
+        if (node === null) return -1;
+
+        const leftHeight = this.#calculateHeight(node.left);
+        const rightHeight = this.#calculateHeight(node.right);
+
+        return Math.max(leftHeight, rightHeight) + 1;
+    }
+
+    #find(node, value) {
+        if (node === null || node.data === value) return node;
+        return value < node.data 
+            ? this.#find(node.left, value) 
+            : this.#find(node.right, value);       
+    }
+
+    depth(value) {
+        return this.#calculateDepth(this.#root, value, 0);
+    }
+
+    #calculateDepth(node, value, currentDepth) {
+        if (node === null) return undefined;
+        if (node.data === value) return currentDepth;
+
+        if (value < node.data) {
+            return this.#calculateDepth(node.left, value, currentDepth + 1);
+        } else {
+            return this.#calculateDepth(node.right, value, currentDepth + 1);
+        }
+    }
+
+    isBalanced() {
+        return this.#checkBalance(this.#root);
+    }
+
+    #checkBalance(node) {
+        
+        if (node === null) return true;
+
+        const leftHeight = this.#calculateHeight(node.left);
+        const rightHeight = this.#calculateHeight(node.right);
+
+        const diff = Math.abs(leftHeight - rightHeight);
+
+        if (diff <= 1 && 
+            this.#checkBalance(node.left) && 
+            this.#checkBalance(node.right)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    rebalance() {
+        const values = [];
+        
+        this.inOrderForEach((val) => values.push(val));
+        
+        this.#root = this.#buildTree(values);
+    }
 }
